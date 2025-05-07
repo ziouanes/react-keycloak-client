@@ -17,12 +17,13 @@ function App() {
         .then(auth => {
           setAuthenticated(auth);
           if (auth) {
+            console.log("🔐 Access Token:", keycloak.token);
             keycloak.loadUserInfo()
               .then(info => setUserInfo(info))
               .catch(err => console.error('❌ Failed to load user info:', err));
 
             axios
-              .get('http://localhost:30000/prof-only', {
+              .get('http://127.0.0.1:37131/prof-only', {
                 headers: {
                   Authorization: `Bearer ${keycloak.token}`,
                 },
@@ -47,9 +48,11 @@ function App() {
     <div style={{ padding: '2rem', fontFamily: 'Arial' }}>
       <h1>👋 Welcome, {userInfo?.preferred_username}</h1>
       <p><strong>Roles:</strong> {keycloak.tokenParsed?.realm_access?.roles.join(', ')}</p>
+      
       <p><strong>API Response:</strong> {apiMessage}</p>
       <button onClick={() => keycloak.logout()}>🚪 Logout</button>
     </div>
+    
   );
 }
 
