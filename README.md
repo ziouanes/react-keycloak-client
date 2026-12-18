@@ -1,70 +1,65 @@
-# Getting Started with Create React App
+# React Keycloak Client
 
-This project was bootstrapped with [Create React App](https://github.com/facebook/create-react-app).
+A React single-page application that signs users in through Keycloak and calls a role-protected FastAPI endpoint with the resulting access token. It is the frontend for the FastAPI + Keycloak role-based access control backend (realm `edu-realm`, client `fastapi-client`).
+
+## Features
+
+- Keycloak login enforced on startup (`onLoad: 'login-required'`) with `keycloak-js`
+- Displays the signed-in user's username (loaded from Keycloak user info)
+- Lists the user's Keycloak realm roles from the parsed token
+- Calls the backend's `/prof-only` endpoint with an `Authorization: Bearer` header and shows the API response, or an error message when access is denied
+- Logout button that ends the Keycloak session
+- Guards against double initialization of Keycloak in React strict mode
+
+## Tech Stack
+
+- React 19 (Create React App, `react-scripts` 5.0.1)
+- keycloak-js 26
+- Axios
+- Jest and React Testing Library
+
+## Project Structure
+
+```
+src/
+├── keycloak.js   # Keycloak instance (server URL, realm, client ID)
+├── App.js        # Authentication flow, user info, roles and API call
+└── index.js      # Application entry point
+```
+
+## Getting Started
+
+### Prerequisites
+
+- Node.js and npm
+- A running Keycloak server with the `edu-realm` realm and the `fastapi-client` client
+- The FastAPI backend running and reachable from the browser
+
+### Configuration
+
+- `src/keycloak.js`: set `url` to your Keycloak server address, and adjust `realm` and `clientId` if needed.
+- `src/App.js`: set the backend URL used for the `/prof-only` request.
+
+In Keycloak, allow `http://localhost:3000` as a redirect URI and web origin for the client.
+
+### Install and run
+
+```bash
+npm install
+npm start
+```
+
+Open http://localhost:3000. You are redirected to the Keycloak login page, then back to the app once signed in.
 
 ## Available Scripts
 
-In the project directory, you can run:
+- `npm start`: runs the app in development mode
+- `npm test`: runs the tests in watch mode
+- `npm run build`: builds the app for production into the `build` folder
 
-### `npm start`
+## Usage
 
-Runs the app in the development mode.\
-Open [http://localhost:3000](http://localhost:3000) to view it in your browser.
-
-The page will reload when you make changes.\
-You may also see any lint errors in the console.
-
-### `npm test`
-
-Launches the test runner in the interactive watch mode.\
-See the section about [running tests](https://facebook.github.io/create-react-app/docs/running-tests) for more information.
-
-### `npm run build`
-
-Builds the app for production to the `build` folder.\
-It correctly bundles React in production mode and optimizes the build for the best performance.
-
-The build is minified and the filenames include the hashes.\
-Your app is ready to be deployed!
-
-See the section about [deployment](https://facebook.github.io/create-react-app/docs/deployment) for more information.
-
-### `npm run eject`
-
-**Note: this is a one-way operation. Once you `eject`, you can't go back!**
-
-If you aren't satisfied with the build tool and configuration choices, you can `eject` at any time. This command will remove the single build dependency from your project.
-
-Instead, it will copy all the configuration files and the transitive dependencies (webpack, Babel, ESLint, etc) right into your project so you have full control over them. All of the commands except `eject` will still work, but they will point to the copied scripts so you can tweak them. At this point you're on your own.
-
-You don't have to ever use `eject`. The curated feature set is suitable for small and middle deployments, and you shouldn't feel obligated to use this feature. However we understand that this tool wouldn't be useful if you couldn't customize it when you are ready for it.
-
-## Learn More
-
-You can learn more in the [Create React App documentation](https://facebook.github.io/create-react-app/docs/getting-started).
-
-To learn React, check out the [React documentation](https://reactjs.org/).
-
-### Code Splitting
-
-This section has moved here: [https://facebook.github.io/create-react-app/docs/code-splitting](https://facebook.github.io/create-react-app/docs/code-splitting)
-
-### Analyzing the Bundle Size
-
-This section has moved here: [https://facebook.github.io/create-react-app/docs/analyzing-the-bundle-size](https://facebook.github.io/create-react-app/docs/analyzing-the-bundle-size)
-
-### Making a Progressive Web App
-
-This section has moved here: [https://facebook.github.io/create-react-app/docs/making-a-progressive-web-app](https://facebook.github.io/create-react-app/docs/making-a-progressive-web-app)
-
-### Advanced Configuration
-
-This section has moved here: [https://facebook.github.io/create-react-app/docs/advanced-configuration](https://facebook.github.io/create-react-app/docs/advanced-configuration)
-
-### Deployment
-
-This section has moved here: [https://facebook.github.io/create-react-app/docs/deployment](https://facebook.github.io/create-react-app/docs/deployment)
-
-### `npm run build` fails to minify
-
-This section has moved here: [https://facebook.github.io/create-react-app/docs/troubleshooting#npm-run-build-fails-to-minify](https://facebook.github.io/create-react-app/docs/troubleshooting#npm-run-build-fails-to-minify)
+1. Sign in with a Keycloak user from the `edu-realm` realm.
+2. The page shows a welcome message with your username and your realm roles.
+3. The "API Response" line shows the message returned by `/prof-only`. Users with the `professor` role get a welcome message; other users get an access-denied message.
+4. Click **Logout** to sign out of Keycloak.
